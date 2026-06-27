@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="exeon_primary">#1B5CFF</color>
+    <color name="exeon_secondary">#18B6A7</color>
+    <color name="exeon_surface">#F7F9FC</color>
+    <color name="exeon_on_surface">#172033</color>
+    <color name="exeon_icon_background">#DCE7FF</color>
+</resources>
