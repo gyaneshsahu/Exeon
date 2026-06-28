@@ -1,13 +1,17 @@
 package com.exeon.factcheck.overlay
 
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.PixelFormat
 import android.os.Build
 import android.os.IBinder
 import android.view.Gravity
 import android.view.WindowManager
+import androidx.core.content.ContextCompat
+import com.exeon.factcheck.capture.ScreenCapturePermissionActivity
 import com.exeon.factcheck.permissions.PermissionManager
 import com.exeon.factcheck.service.VerificationModeService
 import kotlin.math.max
@@ -22,10 +26,56 @@ class OverlayBubbleService : Service() {
     private var bubbleView: BubbleView? = null
     private var bubbleParams: WindowManager.LayoutParams? = null
     private var resultCardOverlay: ResultCardOverlay? = null
+    private var captureInProgress = false
+    private var bubbleHiddenForCapture = false
+
+    private val captureStateReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != VerificationModeService.ACTION_CAPTURE_STATE_CHANGED) return
+
+            val status = intent.getStringExtra(VerificationModeService.EXTRA_CAPTURE_STATUS)
+            val message = intent.getStringExtra(VerificationModeService.EXTRA_CAPTURE_MESSAGE)
+
+            when (status) {
+                VerificationModeService.STATUS_PREPARING_CAPTURE -> {
+                    hideOverlaysForCapture()
+                }
+
+                VerificationModeService.STATUS_READING_TEXT -> {
+                    restoreBubbleAfterCapture()
+                    showResultCard(message ?: "Reading visible text...")
+                }
+
+                VerificationModeService.STATUS_TEXT_FOUND -> {
+                    captureInProgress = false
+                    restoreBubbleAfterCapture()
+                    showResultCard(message.orEmpty())
+                }
+
+                VerificationModeService.STATUS_NO_TEXT -> {
+                    captureInProgress = false
+                    restoreBubbleAfterCapture()
+                    showResultCard(message ?: "No visible text found.")
+                }
+
+                VerificationModeService.STATUS_ERROR -> {
+                    captureInProgress = false
+                    restoreBubbleAfterCapture()
+                    showResultCard(message ?: "Exeon could not capture this screen.")
+                }
+            }
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
+        ContextCompat.registerReceiver(
+            this,
+            captureStateReceiver,
+            IntentFilter(VerificationModeService.ACTION_CAPTURE_STATE_CHANGED),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -41,6 +91,7 @@ class OverlayBubbleService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
+        runCatching { unregisterReceiver(captureStateReceiver) }
         removeResultCard()
         removeBubble()
         super.onDestroy()
@@ -60,7 +111,7 @@ class OverlayBubbleService : Service() {
         val view = BubbleView(this).apply {
             listener = object : BubbleView.Listener {
                 override fun onBubbleTap() {
-                    showResultCard()
+                    startScreenCapture()
                 }
 
                 override fun onBubbleDragBy(deltaX: Int, deltaY: Int) {
@@ -109,11 +160,31 @@ class OverlayBubbleService : Service() {
             .apply()
     }
 
-    private fun showResultCard() {
-        if (resultCardOverlay != null) return
+    private fun startScreenCapture() {
+        if (captureInProgress) {
+            showResultCard("Reading visible text...")
+            return
+        }
+
+        captureInProgress = true
+        showResultCard("Reading visible text...")
+        runCatching {
+            startActivity(ScreenCapturePermissionActivity.intent(this))
+        }.onFailure {
+            captureInProgress = false
+            showResultCard("Exeon could not capture this screen.")
+        }
+    }
+
+    private fun showResultCard(message: String) {
+        resultCardOverlay?.let { card ->
+            card.updateMessage(message)
+            return
+        }
 
         val card = ResultCardOverlay(
             context = this,
+            initialMessage = message,
             onClose = ::removeResultCard,
             onStopVerificationMode = {
                 removeResultCard()
@@ -135,6 +206,20 @@ class OverlayBubbleService : Service() {
 
         windowManager.addView(card, params)
         resultCardOverlay = card
+    }
+
+    private fun hideOverlaysForCapture() {
+        removeResultCard()
+        if (bubbleView != null) {
+            removeBubble()
+            bubbleHiddenForCapture = true
+        }
+    }
+
+    private fun restoreBubbleAfterCapture() {
+        if (!bubbleHiddenForCapture) return
+        bubbleHiddenForCapture = false
+        showBubbleIfAllowed()
     }
 
     private fun removeResultCard() {

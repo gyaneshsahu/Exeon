@@ -7,16 +7,24 @@ import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import kotlin.math.roundToInt
 
 class ResultCardOverlay(
     context: Context,
+    initialMessage: String,
     private val onClose: () -> Unit,
     private val onStopVerificationMode: () -> Unit
 ) : LinearLayout(context) {
+    private val messageView = TextView(context).apply {
+        textSize = 15f
+        setTextColor(Color.parseColor("#506078"))
+        setLineSpacing(dp(2).toFloat(), 1f)
+    }
 
     init {
+        messageView.text = initialMessage
         orientation = VERTICAL
         elevation = dp(16).toFloat()
         setPadding(dp(20), dp(18), dp(20), dp(16))
@@ -36,12 +44,14 @@ class ResultCardOverlay(
         )
 
         addView(
-            TextView(context).apply {
-                text = "Checking result will appear here in the next milestone."
-                textSize = 15f
-                setTextColor(Color.parseColor("#506078"))
+            ScrollView(context).apply {
                 setPadding(0, dp(8), 0, dp(16))
-            }
+                addView(
+                    messageView,
+                    LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
+                )
+            },
+            LayoutParams(LayoutParams.MATCH_PARENT, dp(180))
         )
 
         addView(
@@ -74,6 +84,10 @@ class ResultCardOverlay(
             },
             LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
         )
+    }
+
+    fun updateMessage(message: String) {
+        messageView.text = message
     }
 
     private fun dp(value: Int): Int {

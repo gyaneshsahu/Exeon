@@ -1,6 +1,6 @@
 # Exeon Android Foundation
 
-Exeon is an Android-first floating fact-check assistant. This repository currently contains Milestone 1 only: the Android foundation for a user-controlled floating verification bubble.
+Exeon is an Android-first floating fact-check assistant. This repository currently contains the Android foundation plus Milestone 2 screen capture and OCR.
 
 ## Milestone 1 Scope
 
@@ -13,6 +13,17 @@ Exeon is an Android-first floating fact-check assistant. This repository current
 - Placeholder `Fact Check` result card
 - Close and Stop Verification Mode actions
 
+## Milestone 2 Scope
+
+- User-triggered MediaProjection permission flow
+- One-frame visible screen capture after bubble tap
+- On-device ML Kit Text Recognition
+- Loading state: `Reading visible text...`
+- Extracted visible text in the `Fact Check` result card
+- No-text fallback: `No visible text found.`
+- Capture failure fallback: `Exeon could not capture this screen.`
+- Transient in-memory frame processing only
+
 ## Not Included Yet
 
 - Backend
@@ -20,11 +31,11 @@ Exeon is an Android-first floating fact-check assistant. This repository current
 - Login
 - Monetization
 - AI
-- OCR
 - Audio capture
 - Speech-to-text
-- MediaProjection screen capture
 - AccessibilityService
+- Usage Access permission
+- Screenshot storage or upload
 
 ## Run In Android Studio
 
@@ -40,9 +51,12 @@ Exeon is an Android-first floating fact-check assistant. This repository current
 3. Grant display-over-other-apps permission.
 4. Return to Exeon and start Verification Mode again if needed.
 5. Drag the bubble over another app.
-6. Tap the bubble to show the placeholder result card.
-7. Close the card or stop Verification Mode.
+6. Tap the bubble.
+7. Accept the one-time screen capture explanation if shown.
+8. Grant Android screen capture permission.
+9. Confirm the card shows extracted visible text, `No visible text found.`, or `Exeon could not capture this screen.`
+10. Close the card or stop Verification Mode.
 
 ## Next Milestone
 
-Milestone 2 should add user-triggered MediaProjection screen capture, OCR for visible text, extracted text display in the result card, and capture failure states.
+Milestone 3 should add audio capture and speech-to-text where supported, while keeping visible text flow working when audio is unavailable.

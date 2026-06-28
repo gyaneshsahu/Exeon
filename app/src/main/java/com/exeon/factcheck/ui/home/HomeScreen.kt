@@ -144,7 +144,7 @@ fun HomeScreen(
 
             Column {
                 Text(
-                    text = "Exeon only checks content when you tap the bubble. Raw screenshots and audio are not stored by default.",
+                    text = "Exeon only checks content when you tap the bubble. Screen frames are processed transiently and screenshots are not stored.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -174,7 +174,7 @@ private fun StatusPanel(isVerificationModeActive: Boolean) {
             )
             StatusRow(
                 label = "Screen capture",
-                value = "Not active"
+                value = if (isVerificationModeActive) "On tap only" else "Not active"
             )
             StatusRow(
                 label = "Audio capture",

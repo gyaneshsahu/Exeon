@@ -2,4 +2,5 @@
 <resources>
     <string name="app_name">Exeon</string>
     <string name="verification_mode_active">Exeon Verification Mode is active.</string>
+    <string name="screen_capture_privacy_note">Exeon captures one visible screen frame only when you tap the bubble. Screenshots are processed transiently and are not stored.</string>
 </resources>

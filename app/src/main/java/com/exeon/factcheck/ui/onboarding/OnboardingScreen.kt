@@ -78,8 +78,8 @@ fun OnboardingScreen(onContinue: () -> Unit) {
 
                 OnboardingPoint("Exeon only checks content when you tap the bubble.")
                 OnboardingPoint("Overlay permission lets the tiny bubble appear over other apps.")
-                OnboardingPoint("Deeper checking features will be added in later milestones.")
-                OnboardingPoint("Raw screenshots and audio are not stored by default.")
+                OnboardingPoint("Screen capture permission is requested when you tap the bubble to read visible text.")
+                OnboardingPoint("Captured frames are processed transiently and screenshots are not stored.")
             }
 
             Button(
